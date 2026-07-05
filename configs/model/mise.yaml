@@ -1,0 +1,9 @@
+# MISE 模型配置
+backbone_name: "efficientnet_lite0"
+backbone_pretrained: true
+num_slots: 8
+slot_dim: 128
+slot_iters: 3
+d_node: 64
+num_edge_types: 4
+d_task: 128

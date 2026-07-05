@@ -1,0 +1,32 @@
+ training:
+   batch_size: 4
+   lr: 0.0003
+   weight_decay: 0.0001
+   num_epochs: 1
+   warmup_steps: 10
+   log_interval: 2
+   eval_interval: 5
+   save_interval: 100
+
+ data:
+   train_path: "data/processed/train"
+   val_path: "data/processed/val"
+   sequence_length: 8
+   stride: 4
+   augment: true
+   load_semantics: true
+
+ model:
+   mise:
+     backbone_name: "efficientnet_lite0"
+     backbone_pretrained: true
+     num_slots: 8
+     slot_dim: 128
+     slot_iters: 3
+     d_node: 64
+     num_edge_types: 4
+     d_task: 128
+
+ loss:
+   lambda_ce: 1.0
+   lambda_slot: 0.1

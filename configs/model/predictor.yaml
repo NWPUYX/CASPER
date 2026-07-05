@@ -1,0 +1,6 @@
+# Event Predictor 模型配置
+H: 128
+W: 160
+d_mem: 128
+unet_base_channels: 16
+unet_depth: 4

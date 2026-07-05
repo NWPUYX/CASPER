@@ -1,0 +1,34 @@
+# Phase 1: MISE pre-training config
+
+training:
+  batch_size: 32
+  lr: 0.0003
+  weight_decay: 0.0001
+  num_epochs: 50
+  warmup_steps: 1000
+  log_interval: 50
+  eval_interval: 500
+  save_interval: 1000
+
+data:
+  train_path: "data/processed/train"
+  val_path: "data/processed/val"
+  sequence_length: 1
+  stride: 8
+  augment: true
+  load_semantics: true
+
+model:
+  mise:
+    backbone_name: "efficientnet_lite0"
+    backbone_pretrained: true
+    num_slots: 8
+    slot_dim: 128
+    slot_iters: 3
+    d_node: 64
+    num_edge_types: 4
+    d_task: 128
+
+loss:
+  lambda_ce: 1.0
+  lambda_slot: 0.1

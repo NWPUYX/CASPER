@@ -1,0 +1,8 @@
+# TG-Causal 模型配置
+d_node: 64
+d_time: 32
+d_out: 128
+tgat_layers: 2
+num_heads: 4
+num_edge_types: 4
+stgl_tau_init: 0.1

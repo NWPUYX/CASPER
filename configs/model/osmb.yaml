@@ -1,0 +1,6 @@
+# OSMB 模型配置
+num_slots: 64
+d_app: 128
+d_mot: 64
+d_sem: 128
+d_out: 128

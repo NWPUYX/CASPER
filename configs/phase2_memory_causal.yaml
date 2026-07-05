@@ -1,0 +1,49 @@
+# Phase 2: OSMB + TG-Causal joint training
+
+training:
+  batch_size: 8
+  lr: 0.0001
+  weight_decay: 0.0001
+  num_epochs: 50
+  warmup_steps: 500
+  log_interval: 50
+  eval_interval: 200
+  save_interval: 500
+
+data:
+  train_path: "data/processed/train"
+  val_path: "data/processed/val"
+  sequence_length: 64
+  stride: 16
+  augment: false
+  load_semantics: false
+
+model:
+  mise:
+    backbone_pretrained: true
+    num_slots: 8
+    slot_dim: 128
+    slot_iters: 3
+    d_node: 64
+    d_task: 128
+  osmb:
+    num_slots: 64
+    d_app: 128
+    d_mot: 64
+    d_sem: 128
+    d_out: 128
+  tg_causal:
+    d_node: 64
+    d_time: 32
+    d_out: 128
+    tgat_layers: 2
+    num_heads: 4
+    num_edge_types: 4
+
+loss:
+  lambda_occ: 1.0
+  lambda_gmm: 2.0
+  lambda_comp: 0.5
+  lambda_mem: 0.1
+
+pretrained_mise: "experiments/phase1/checkpoints/best.pt"

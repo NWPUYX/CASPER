@@ -1,0 +1,26 @@
+# 仿真数据配置
+
+simulation:
+  scenes: 10
+  frames_per_scene: 2000
+  occlusion_ratio: 0.4
+  
+  image_size: [512, 640]
+  output_size: [128, 160]
+  
+  # 干扰类型
+  decoy_types:
+    - "hotspot_dot"
+    - "surface_ir"
+    - "composite"
+  
+  # 遮挡类型
+  occlusion_types:
+    - "partial"
+    - "full"
+    - "sequential"  # 多个干扰轮流遮挡
+
+data_loader:
+  num_workers: 4
+  prefetch_factor: 2
+  pin_memory: true
