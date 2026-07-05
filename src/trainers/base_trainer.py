@@ -1,4 +1,4 @@
-"""训练器基类"""
+﻿"""训练器基类"""
 
 import os
 import time
@@ -10,6 +10,7 @@ from collections import defaultdict
 
 from src.utils.logger import Logger, TensorboardLogger
 from src.utils.checkpoint import save_checkpoint, load_checkpoint
+from src.utils.early_stopping import EarlyStopping
 
 
 class BaseTrainer:
@@ -65,6 +66,8 @@ class BaseTrainer:
         self.global_step = state.get('global_step', 0)
         self.current_epoch = state.get('epoch', 0)
         self.best_val_loss = state.get('best_val_loss', float('inf'))
+        if self.early_stopping is not None and 'early_stopping_state_dict' in state:
+            self.early_stopping.load_state_dict(state['early_stopping_state_dict'])
         self.logger.info(f"Resumed from {path}, epoch={self.current_epoch}")
     
     def save_checkpoint(self, is_best: bool = False):
@@ -76,6 +79,7 @@ class BaseTrainer:
             'scheduler_state_dict': self.scheduler.state_dict() if self.scheduler else None,
             'best_val_loss': self.best_val_loss,
             'config': self.config,
+            'early_stopping_state_dict': self.early_stopping.state_dict() if self.early_stopping else None,
         }
         
         ckpt_dir = os.path.join(self.exp_dir, 'checkpoints')
@@ -115,6 +119,20 @@ class BaseTrainer:
         self.logger.info(f"Experiment dir: {self.exp_dir}")
         self.logger.info(f"Device: {self.device}")
         self.logger.info(f"Config: {self.config}")
+
+        # Configure early stopping if requested
+        if self.config.get('early_stopping_patience'):
+            self.early_stopping = EarlyStopping(
+                patience=int(self.config['early_stopping_patience']),
+                min_delta=float(self.config.get('early_stopping_min_delta', 1e-4)),
+                mode='min',
+                warmup_epochs=int(self.config.get('early_stopping_warmup_epochs', 0)),
+            )
+            self.logger.info(
+                f"Early stopping enabled: patience={self.early_stopping.patience}, "
+                f"min_delta={self.early_stopping.min_delta}"
+            )
+
         
         for epoch in range(self.current_epoch, self.current_epoch + num_epochs):
             self.current_epoch = epoch
@@ -143,6 +161,16 @@ class BaseTrainer:
                 if self.scheduler is not None:
                     self.scheduler.step()
             
+            # Check early stopping
+            if self.early_stopping is not None:
+                should_stop = self.early_stopping(val_loss, epoch)
+                if should_stop:
+                    self.logger.info(
+                        f"Early stopping triggered after {self.early_stopping.counter} epochs "
+                        f"without improvement. Best val_loss={self.early_stopping.best_score:.6f}"
+                    )
+                    break
+            
             # 保存检查点
             if epoch % 5 == 0 or is_best:
                 self.save_checkpoint(is_best=is_best)
@@ -155,5 +183,6 @@ class BaseTrainer:
                 f"lr={lr:.2e}"
             )
         
-        self.logger.info("Training completed")
+        reason = "Early stopping triggered" if (self.early_stopping and self.early_stopping.early_stop) else "Max epochs reached"
+        self.logger.info(f"Training completed. Reason: {reason}")
         self.tb_logger.close()
