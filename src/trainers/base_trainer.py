@@ -51,6 +51,14 @@ class BaseTrainer:
         self.global_step = 0
         self.current_epoch = 0
         self.best_val_loss = float('inf')
+        self.early_stopping: Optional[EarlyStopping] = None
+        if self.config.get('early_stopping_patience'):
+            self.early_stopping = EarlyStopping(
+                patience=int(self.config['early_stopping_patience']),
+                min_delta=float(self.config.get('early_stopping_min_delta', 1e-4)),
+                mode='min',
+                warmup_epochs=int(self.config.get('early_stopping_warmup_epochs', 0)),
+            )
         
         # 断点续训
         if resume_path:
@@ -120,20 +128,12 @@ class BaseTrainer:
         self.logger.info(f"Device: {self.device}")
         self.logger.info(f"Config: {self.config}")
 
-        # Configure early stopping if requested
-        if self.config.get('early_stopping_patience'):
-            self.early_stopping = EarlyStopping(
-                patience=int(self.config['early_stopping_patience']),
-                min_delta=float(self.config.get('early_stopping_min_delta', 1e-4)),
-                mode='min',
-                warmup_epochs=int(self.config.get('early_stopping_warmup_epochs', 0)),
-            )
+        if self.early_stopping is not None:
             self.logger.info(
                 f"Early stopping enabled: patience={self.early_stopping.patience}, "
                 f"min_delta={self.early_stopping.min_delta}"
             )
 
-        
         for epoch in range(self.current_epoch, self.current_epoch + num_epochs):
             self.current_epoch = epoch
             
